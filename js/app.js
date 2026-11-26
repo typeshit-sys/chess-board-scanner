@@ -2,6 +2,7 @@ import { Chess, validateFen, DEFAULT_POSITION } from '../vendor/chess.js';
 import { Engine } from './engine.js';
 import { Board } from './board.js';
 import { openScanner, preloadScanner } from './scan-ui.js';
+import { isExtension, initExtension } from './extension.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -86,6 +87,11 @@ function runAnalysis() {
     else if (state.game.isDraw()) msg = 'Draw';
     setStatus(msg);
     setEval(state.game.isCheckmate() ? (state.game.turn() === 'w' ? -1 : 1) * 10000 : 0, null);
+    return;
+  }
+  if (state.guardPaused) {
+    engine.stop();
+    setStatus('Off on game pages');
     return;
   }
   if (!state.analysisOn) {
@@ -215,7 +221,10 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- screenshot scanning ----------
 
-function scan(blob) {
+let canScan = null; // set in the browser extension (fair-play guard)
+
+async function scan(blob) {
+  if (canScan && !(await canScan())) return;
   openScanner(blob, {
     onAnalyze: (fen, blackAtBottom) => {
       if (loadFen(fen)) board.setFlipped(blackAtBottom);
@@ -259,3 +268,17 @@ document.addEventListener('drop', (e) => {
 
 board.render();
 preloadScanner();
+
+if (isExtension) {
+  initExtension({
+    scan,
+    pause: () => {
+      state.guardPaused = true;
+      runAnalysis();
+    },
+    resume: () => {
+      state.guardPaused = false;
+      runAnalysis();
+    },
+  }).then((guard) => (canScan = guard));
+}

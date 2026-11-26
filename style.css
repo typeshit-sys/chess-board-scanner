@@ -162,6 +162,21 @@ button.icon { background: none; border: none; font-size: 18px; padding: 2px 8px;
 .scan-box.dragover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .scan-hint { color: var(--muted); font-size: 13px; }
 
+/* ---- browser extension side panel ---- */
+.in-extension header { padding: 10px 12px 0; }
+.in-extension .sub { display: none; }
+.in-extension main { padding: 10px 12px 20px; gap: 14px; }
+.in-extension .board { width: min(72vh, calc(100vw - 58px), 640px); }
+.ext-paused {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: var(--bg);
+}
+.ext-paused[hidden] { display: none; }
+.ext-paused > div { max-width: 340px; }
+.ext-paused h2 { color: var(--text); font-size: 18px; text-transform: none; letter-spacing: 0; }
+.ext-paused p { color: var(--muted); }
+
 /* ---- scan dialog ---- */
 .scan-dialog {
   width: min(1060px, calc(100vw - 24px));

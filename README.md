@@ -19,6 +19,25 @@ Open the hosted copy: <https://typeshit-sys.github.io/chess-board-scanner/>
 - Turn on Linux (Settings → Advanced → Developers), copy the folder in, run the same
   `python3 -m http.server 8123`, and open `http://localhost:8123` in Chrome.
 
+## Chrome side panel extension
+
+The same app can run in Chrome's side panel, next to the page you're reading, with a
+**Scan this tab** button (no screenshot needed).
+
+Install (Windows, Mac or Chromebook):
+1. Download this repository: on GitHub, **Code → Download ZIP**, then unzip it
+   (on a Chromebook, double-click the ZIP in Files and copy the folder out of it).
+2. Open `chrome://extensions`, turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the unzipped folder (the one containing `manifest.json`).
+4. Pin it from the puzzle-piece menu, then click the knight icon to open the panel.
+
+To update it, download the ZIP again, replace the folder, and click the reload arrow on the
+extension's card. (School or work Chromebooks may block Developer mode.)
+
+**Fair play:** the panel switches itself off while the active tab is a chess.com or lichess game
+or puzzle page (finished games included, since they share the URL). Use the site's Analysis or
+Game Review page for finished games. The rules are in `js/live-guard.js`.
+
 ## Scanning a screenshot
 
 Click **Scan a screenshot…**, paste an image (<kbd>Ctrl</kbd>+<kbd>V</kbd>), or drop one on the page.
@@ -54,6 +73,8 @@ orientation, about 0.4 s per scan.
 | `js/board.js` | Click-to-move board with best-move arrows |
 | `js/engine.js` | Stockfish Web Worker wrapper (UCI, MultiPV, scores from White's view) |
 | `js/scan-ui.js` | Scan review dialog (outline redraw, piece editing, side to move, castling) |
+| `manifest.json`, `extension/`, `js/extension.js` | Chrome side panel extension (tab capture) |
+| `js/live-guard.js` | Pages where the extension switches itself off |
 | `js/vision/` | Board detection, square features, templates, scan pipeline, test harness |
 | `test.html` | Scanner accuracy test page |
 | `samples/` | Example screenshots |
