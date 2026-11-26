@@ -22,6 +22,10 @@
     const log = (s) => (out.textContent += s + '\n');
     const q = new URLSearchParams(location.search);
     const only = q.get('only') ? q.get('only').split(',') : null;
+    if (q.has('real')) {
+      const { runRealTest } = await import('./js/vision/real-test.js');
+      window.harnessResult = runRealTest({ log, verbose: q.has('verbose') }).then((r) => { log('\nDone.'); document.title = 'Scanner Test (done)'; return r; });
+    } else
     window.harnessResult = runHarness({ perSet: n, seed, log, verbose: q.has('verbose'), only, learnTo: q.has('learn') }).then((r) => {
       log('\nDone.');
       document.title = 'Scanner Test (done)';

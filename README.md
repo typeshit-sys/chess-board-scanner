@@ -52,8 +52,9 @@ click **Analyze position**. Every confirmed scan teaches the scanner the piece s
 1. `js/vision/detect.js` finds the 8x8 grid: columns/rows where brightness alternates light/dark
    are scored, the best 9 evenly spaced lines win, and candidates are ranked by how well the
    squares alternate in colour.
-2. `js/vision/features.js` removes each square's background, fills the piece into a solid
-   silhouette and scales it to 24x24.
+2. `js/vision/features.js` removes each square's background, strips coordinate labels (they're
+   drawn in the other square's colour, in corners against the board edge) and slivers of
+   neighbouring squares, fills the piece into a solid silhouette and scales it to 24x24.
 3. `js/vision/scan.js` matches silhouettes against reference shapes (k-nearest neighbours) from 12
    bundled lichess piece sets plus your learned ones, decides white/black per board, guesses the
    orientation, and applies chess rules (one king per side, no pawns on the back rank).
@@ -61,8 +62,16 @@ click **Analyze position**. Every confirmed scan teaches the scanner the piece s
 **Accuracy test:** open <http://localhost:8123/test.html>. It renders synthetic screenshots for
 each piece set *with that set removed from the references*, so it measures unseen styles. Add
 `?learn` to also measure accuracy after confirming two scans. Results at the time of writing
-(120 screenshots): 100% boards found, 99.2% squares correct, 76% boards fully correct, 100%
-orientation, about 0.4 s per scan.
+(120 screenshots): 100% boards found, 98.6% squares correct, 59% boards fully correct, 100%
+orientation, about 0.15 s per scan.
+
+**Real screenshots:** `test.html?real` scans the files listed in `samples/truth.json` and
+`samples/private/truth.json` (git-ignored, for screenshots of other sites) and reports wrong
+squares. On 9 chess.com boards (default green theme, labels on) plus one app screenshot:
+99.7% squares, 9/10 boards fully correct (was 96.9% and 1/10 before label handling).
+
+For development, `python serve.py` serves on port 8123 without browser caching, so edited
+modules are picked up on reload.
 
 ## Layout
 

@@ -8,7 +8,7 @@
 // result.flipped says whether Black appears to be at the bottom.
 
 import { detectBoard } from './detect.js';
-import { S, squareFeature, shapeDistance } from './features.js';
+import { S, squareFeature, shapeDistance, ringColor } from './features.js';
 import { builtinTemplates, learnedTemplates } from './templates.js';
 
 const TYPES = ['K', 'Q', 'R', 'B', 'N', 'P'];
@@ -34,10 +34,23 @@ export async function scanImage(
   ctx.drawImage(source, rect.x, rect.y, rect.w, rect.h, 0, 0, 8 * S, 8 * S);
   const { data } = ctx.getImageData(0, 0, 8 * S, 8 * S);
 
+  // the board's two square colours (median per checker parity); labels on
+  // a square are drawn in the other parity's colour
+  const parity = [[[], [], []], [[], [], []]];
+  for (let r = 0; r < 8; r++)
+    for (let c = 0; c < 8; c++) {
+      const col = ringColor(data, 8 * S, c * S, r * S);
+      for (let k = 0; k < 3; k++) parity[(r + c) % 2][k].push(col[k]);
+    }
+  const squareColor = parity.map((p) => p.map(median));
+
   const cells = [];
   for (let r = 0; r < 8; r++)
     for (let c = 0; c < 8; c++) {
-      const feature = squareFeature(data, 8 * S, c * S, r * S);
+      // labels only ever sit on the outer files/ranks, against the edge
+      const sides = { left: c === 0, right: c === 7, top: r === 0, bottom: r === 7 };
+      const label = { color: squareColor[1 - ((r + c) % 2)], sides };
+      const feature = squareFeature(data, 8 * S, c * S, r * S, false, label);
       const cell = { row: r, col: c, feature, piece: null, conf: 1, votes: null };
       if (!feature.empty) {
         cell.votes = vote(feature, templates);
@@ -199,6 +212,12 @@ function applyBoardRules(cells) {
       }
     }
   }
+}
+
+function median(arr) {
+  const a = [...arr].sort((x, y) => x - y);
+  const m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
 
 // ---- FEN helpers ----
