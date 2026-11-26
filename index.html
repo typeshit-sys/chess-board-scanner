@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Board Scanner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Board Scanner</h1>
+    <p class="sub">Study tool · Stockfish analysis in your browser</p>
+  </header>
+
+  <main>
+    <section class="board-area">
+      <div class="eval-bar" aria-label="Evaluation bar">
+        <div id="eval-fill" class="eval-fill"></div>
+        <span id="eval-text" class="eval-text">0.00</span>
+      </div>
+      <div id="board" class="board"></div>
+    </section>
+
+    <section class="panel">
+      <div class="scan-box" id="scan-drop">
+        <button id="scan-pick" type="button" class="primary">Scan a screenshot…</button>
+        <span class="scan-hint">or paste one (<kbd>Ctrl</kbd>+<kbd>V</kbd>) / drop an image here</span>
+        <input id="scan-file" type="file" accept="image/*" hidden>
+      </div>
+
+      <div class="status-row">
+        <span id="turn" class="turn">White to move</span>
+        <span id="status" class="status"></span>
+      </div>
+
+      <h2>Engine lines</h2>
+      <ol id="pv-lines" class="pv-lines"><li class="empty">No analysis yet</li></ol>
+
+      <div class="controls">
+        <label>Depth <input id="depth" type="range" min="8" max="26" value="18"> <span id="depth-value">18</span></label>
+        <label>Lines
+          <select id="lines">
+            <option value="1">1</option><option value="2">2</option>
+            <option value="3" selected>3</option><option value="5">5</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="buttons">
+        <button id="undo" type="button">Undo</button>
+        <button id="flip" type="button">Flip board</button>
+        <button id="reset" type="button">Start position</button>
+        <button id="toggle-analysis" type="button">Pause analysis</button>
+      </div>
+
+      <h2>Position (FEN)</h2>
+      <form id="fen-form" class="fen-form">
+        <input id="fen" type="text" spellcheck="false" autocomplete="off" aria-label="FEN">
+        <button type="submit">Load</button>
+        <button id="copy-fen" type="button" title="Copy FEN">Copy</button>
+      </form>
+      <p id="fen-error" class="fen-error" role="alert"></p>
+
+      <p class="hint">Click a piece, then a square to move. Click an engine line to play its first move.
+        Shortcuts: <kbd>←</kbd> undo, <kbd>F</kbd> flip.</p>
+    </section>
+  </main>
+
+  <dialog id="scan-dialog" class="scan-dialog">
+    <div class="scan-head">
+      <h2>Check the scanned position</h2>
+      <button id="scan-close" type="button" class="icon" aria-label="Close">✕</button>
+    </div>
+    <div class="scan-body">
+      <div class="scan-image">
+        <canvas id="scan-canvas"></canvas>
+        <p class="hint">Outline wrong? Drag on the image from one corner of the board to the opposite corner.</p>
+        <p id="scan-status" class="scan-status"></p>
+      </div>
+      <div class="scan-editor">
+        <div id="scan-board" class="board edit-board"></div>
+        <div id="scan-palette" class="palette"></div>
+        <p class="hint">Pick a piece above, then click squares to place it. Right-click clears a square.
+          Orange squares are ones the scanner wasn't sure about.</p>
+
+        <div class="scan-options">
+          <fieldset>
+            <legend>Bottom of the image</legend>
+            <label><input type="radio" name="scan-bottom" id="scan-bottom-white" checked> White</label>
+            <label><input type="radio" name="scan-bottom" id="scan-bottom-black"> Black</label>
+          </fieldset>
+          <fieldset>
+            <legend>To move</legend>
+            <label><input type="radio" name="scan-turn" id="scan-turn-w" checked> White</label>
+            <label><input type="radio" name="scan-turn" id="scan-turn-b"> Black</label>
+          </fieldset>
+          <fieldset class="castle">
+            <legend>Castling</legend>
+            <label><input type="checkbox" id="scan-castle-wk"> W O-O</label>
+            <label><input type="checkbox" id="scan-castle-wq"> W O-O-O</label>
+            <label><input type="checkbox" id="scan-castle-bk"> B O-O</label>
+            <label><input type="checkbox" id="scan-castle-bq"> B O-O-O</label>
+          </fieldset>
+        </div>
+
+        <p id="scan-warn" class="fen-error" role="alert"></p>
+        <code id="scan-fen" class="scan-fen"></code>
+        <div class="buttons">
+          <button id="scan-analyze" type="button" class="primary">Analyze position</button>
+          <button id="scan-cancel" type="button">Cancel</button>
+        </div>
+        <p class="learned"><span id="scan-learned"></span> <button id="scan-forget" type="button" class="link" hidden>Forget</button></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

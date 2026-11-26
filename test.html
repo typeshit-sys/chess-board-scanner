@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scanner Test</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 20px; background: #fff; color: #111; }
+    pre { font: 13px ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Scanner accuracy test</h1>
+  <p>Synthetic screenshots, each piece set held out from the templates. Add <code>?n=20</code> to the URL for more samples.</p>
+  <pre id="out">Running…</pre>
+  <script type="module">
+    import { runHarness } from './js/vision/harness.js';
+    const out = document.getElementById('out');
+    out.textContent = '';
+    const n = +(new URLSearchParams(location.search).get('n') || 12);
+    const seed = +(new URLSearchParams(location.search).get('seed') || 1);
+    const log = (s) => (out.textContent += s + '\n');
+    const q = new URLSearchParams(location.search);
+    const only = q.get('only') ? q.get('only').split(',') : null;
+    window.harnessResult = runHarness({ perSet: n, seed, log, verbose: q.has('verbose'), only, learnTo: q.has('learn') }).then((r) => {
+      log('\nDone.');
+      document.title = 'Scanner Test (done)';
+      return r;
+    }).catch((e) => { log('ERROR: ' + e.stack); throw e; });
+  </script>
+</body>
+</html>
