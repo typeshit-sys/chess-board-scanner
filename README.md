@@ -12,10 +12,10 @@ python -m http.server 8123
 Then open <http://localhost:8123>. (Opening `index.html` directly doesn't work, because browsers block
 Web Workers on `file://` pages.)
 
-## Run it on a Chromebook
+## Run it on a Chromebook (or anywhere)
 
-Either:
-- Host the folder on any static host (e.g. GitHub Pages) and open it in Chrome, or
+Open the hosted copy: <https://typeshit-sys.github.io/chess-board-scanner/>
+(it updates a minute after each `git push`). Or run it locally:
 - Turn on Linux (Settings → Advanced → Developers), copy the folder in, run the same
   `python3 -m http.server 8123`, and open `http://localhost:8123` in Chrome.
 
