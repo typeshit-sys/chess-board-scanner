@@ -30,7 +30,7 @@ export function blockedReason(url) {
   const first = path.split('/')[1]?.toLowerCase() ?? '';
 
   if (host === 'chess.com' || host.endsWith('.chess.com')) {
-    if (['play', 'game', 'live', 'daily', 'puzzles', 'puzzle', 'variants'].includes(first)) {
+    if (['play', 'game', 'live', 'daily', 'puzzles', 'puzzle', 'daily-chess-puzzle', 'variants'].includes(first)) {
       return 'chess.com game or puzzle page';
     }
     return null;

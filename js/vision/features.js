@@ -67,6 +67,7 @@ export function squareFeature(data, stride, ox, oy, keepMask = false, label = nu
       removeLabelColour(fg, data, stride, ox, oy, bg, label);
   }
   removeCornerBlobs(fg, N);
+  removeSpecks(fg, N);
   const solid = fillHoles(fg, N);
   if (keepMask) var debugMask = solid;
 
@@ -212,6 +213,42 @@ function removeCornerBlobs(fg, n) {
     const top = maxY < lim, bottom = minY >= n - lim;
     if ((left || right) && (top || bottom)) for (const i of blob) fg[i] = 0;
   }
+}
+
+// Textured squares (wood, marble) and JPEG noise leave small specks that
+// would stretch the piece's bounding box. Keep the largest blob (the piece)
+// and any blob at least SPECK_KEEP of its size; drop the rest.
+const SPECK_KEEP = 0.12;
+function removeSpecks(fg, n) {
+  const label = new Int32Array(n * n);
+  const sizes = [0];
+  const stack = [];
+  for (let start = 0; start < n * n; start++) {
+    if (!fg[start] || label[start]) continue;
+    const id = sizes.length;
+    let size = 0;
+    label[start] = id;
+    stack.push(start);
+    while (stack.length) {
+      const i = stack.pop();
+      size++;
+      const x = i % n, y = (i / n) | 0;
+      // 8-connected here: parts of one piece joined only diagonally stay together
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= n || yy >= n) continue;
+          const j = yy * n + xx;
+          if (fg[j] && !label[j]) {
+            label[j] = id;
+            stack.push(j);
+          }
+        }
+    }
+    sizes.push(size);
+  }
+  const biggest = Math.max(...sizes);
+  for (let i = 0; i < n * n; i++) if (fg[i] && sizes[label[i]] < SPECK_KEEP * biggest) fg[i] = 0;
 }
 
 function fillHoles(fg, n) {

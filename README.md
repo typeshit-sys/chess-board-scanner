@@ -67,8 +67,9 @@ orientation, about 0.15 s per scan.
 
 **Real screenshots:** `test.html?real` scans the files listed in `samples/truth.json` and
 `samples/private/truth.json` (git-ignored, for screenshots of other sites) and reports wrong
-squares. On 9 chess.com boards (default green theme, labels on) plus one app screenshot:
-99.7% squares, 9/10 boards fully correct (was 96.9% and 1/10 before label handling).
+squares. On 10 chess.com boards (green and wood themes, labels on, some flipped) plus one app
+screenshot: 99.9% squares, 10/11 boards fully correct (was 96.9% and 1/10 before label and
+texture handling).
 
 For development, `python serve.py` serves on port 8123 without browser caching, so edited
 modules are picked up on reload.
